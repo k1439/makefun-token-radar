@@ -3,12 +3,53 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Token Radar: pre-token protocols ranked by implied value</title>
+<title>Token Launch Radar</title>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<a class="skip" href="#board">Skip to the board</a>
-<main id="board" tabindex="-1" aria-busy="true"></main>
+<header class="top">
+  <div>
+    <h1>Token Launch Radar</h1>
+    <p class="sub">Protocols that record no token yet, ranked by what a launch would be worth if their record stayed as it is.</p>
+  </div>
+  <div class="meta" id="meta"></div>
+</header>
+<section class="panel model">
+  <h2>How the value is worked out</h2>
+  <p>Implied value = TVL &times; sector multiple &times; growth factor &times; maturity factor &times; breadth factor.</p>
+  <p>Sector multiple runs 0.14 for bridges to 0.34 for lending, by category group. Growth uses the 7-day TVL change, clamped to &minus;80% to +200%. Maturity grows with days listed, capped at 4 years. Breadth adds 4% per extra chain, up to 4 extra chains. Nothing is ranked by name.</p>
+  <p class="note">A protocol records no token means its snapshot record carries no token, not proof that none exists.</p>
+</section>
+<section class="controls">
+  <input id="search" type="search" placeholder="Search name or slug" aria-label="Search">
+  <select id="category" aria-label="Category"><option value="">All categories</option></select>
+  <select id="chain" aria-label="Chain"><option value="">All chains</option></select>
+  <label class="check"><input id="watchlist" type="checkbox"> Watchlist only</label>
+  <div class="tabs" role="tablist">
+    <button id="tab-pre" class="tab active" type="button">Pre-token</button>
+    <button id="tab-live" class="tab" type="button">Live token</button>
+  </div>
+</section>
+<p class="count" id="count"></p>
+<main>
+  <table id="board">
+    <thead><tr>
+      <th><button type="button" data-sort="rank">Rank</button></th>
+      <th><button type="button" data-sort="name">Protocol</button></th>
+      <th><button type="button" data-sort="category">Category</button></th>
+      <th><button type="button" data-sort="tvl_usd">TVL</button></th>
+      <th><button type="button" data-sort="change_7d">7d</button></th>
+      <th><button type="button" data-sort="implied_value_usd">Implied value</button></th>
+      <th>Farm</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p id="empty" class="empty" hidden>No protocols match these filters.</p>
+</main>
+<dialog id="detail">
+  <form method="dialog"><button class="close" aria-label="Close">Close</button></form>
+  <div id="detail-body"></div>
+</dialog>
 <script src="../data.js"></script>
 <script src="app.js"></script>
 </body>
