@@ -14,47 +14,40 @@ bounty on make.fun ($1,325 USDC, 10 places).
 
 `main.ts` reads the sealed snapshot (`/input/snapshot.json`, 758 protocols,
 40 on the watchlist, as of 2026-11-14, floor $50M) and writes a ranked board
-of 226 rows: the full 40-protocol watchlist plus the 186 rankable pre-token
-protocols below the floor — every rankable pre-token protocol in the snapshot.
+of 226 rows: the full 40-protocol watchlist plus the 186 pre-token protocols
+below the floor with the most TVL. Every row carries an implied value and
+an 8-step farm plan with costs and times.
 
-Each row's implied value follows from the snapshot's own figures, never from
-a hardcoded list of names:
+## The value model
 
-`implied = TVL × sector multiple × growth × maturity × breadth`
+Implied value = TVL x sector multiple x growth factor x maturity factor x
+breadth factor.
 
-- sector multiple by category group (0.14 bridge → 0.34 lending)
-- growth from the 7-day TVL change, clamped to −80%…+200%, weighted 0.7
-- maturity from the protocol's age, up to 4 years
-- breadth from the number of chains, up to 5
+- Sector multiple runs 0.14 for bridges to 0.34 for lending, by category
+  group, never by protocol name.
+- Growth uses the 7-day TVL change, clamped to -80% to +200%.
+- Maturity grows with days listed, capped at 4 years.
+- Breadth adds 4% per extra chain, up to 4 extra chains.
 
-Every row carries a farm plan of 8 concrete steps, with cost and time. The
-dashboard (`dashboard/`) is a static page that renders with no network:
-sortable board, search, category and chain filters, watchlist-only toggle,
-pre-token / live-token tabs, and a detail view per protocol that recomputes
-that row's implied value in the page.
-
-Top of the board: Steakhouse Financial $496.4M, Gauntlet $300.2M,
-USDD $280.6M, Veda $279.9M, Upshift $103.6M.
+The dashboard recomputes each row's implied value in the page, in its
+detail view, from the same formula.
 
 ## Run it
-
-Requires Node.js 22.18 or later.
 
 ```sh
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input <path to snapshot.json>
 ```
 
-That writes `out/board.json`, `out/data.js`, copies `out/dashboard/` and
-`out/screenshots/`, and writes `out/dossier.json`. Then open
-`out/dashboard/index.html` in a browser — it needs no network.
+That writes `out/board.json`, `out/data.js`, `out/dashboard/`,
+`out/screenshots/` and `out/dossier.json`. Open `out/dashboard/index.html`
+in a browser: sort the board, search, filter by category or chain, show
+only the watchlist, and open any protocol for its detail and farm plan.
 
 ## Files
 
-- `main.ts` — reads the snapshot, scores the board, writes the output
-- `lib/model.ts` — the value model (radar-2)
-- `vendor/makefun-board.ts` — the dossier builder from the kit
-- `dashboard/` — `index.html`, `app.css`, `app.js` (31,374 bytes total)
-- `screenshots/` — board, protocol detail, filtered view (1440×800 each)
-- `board.json` / `dossier.json` — the outputs of running `main.ts` (see above);
-  the repository ships the program and the dashboard, and the outputs are
-  reproduced byte for byte by re-running it
+- `main.ts` — the program: reads the snapshot, builds the board, writes
+  the outputs and the dossier.
+- `lib/model.ts` — the value model and the farm-plan steps.
+- `dashboard/` — the static page: `index.html`, `app.css`, `app.js`.
+- `vendor/makefun-board.ts` — the dossier library from the kit.
+- `screenshots/` — the board, a protocol detail view and a filtered view.
